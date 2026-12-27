@@ -191,11 +191,12 @@ function size(){
  PAD=Math.round(W*.12);bg.width=(W+2*PAD)*dpr;bg.height=H*dpr;g.setTransform(dpr,0,0,dpr,PAD*dpr,0);terrain();
  last=-1;ask();
 }
-const target=()=>{const r=stage.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/((r.height-H)*.9)))};
+let t0=0;const mob=()=>innerWidth<760;
+const target=()=>{if(mob()){t0=t0||performance.now()+500;return Math.min(1,Math.max(0,(performance.now()-t0)/4500))}const r=stage.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/((r.height-H)*.9)))};
 function ask(){if(!raf)raf=requestAnimationFrame(draw)}
 function draw(){
  raf=0;
- const t=target();k=k===null||still?t:k+(t-k)*.16;if(Math.abs(t-k)<.0005)k=t;else ask();
+ const t=target();if(mob()){k=still?1:t;if(k<1)ask()}else{k=k===null||still?t:k+(t-k)*.16;if(Math.abs(t-k)<.0005)k=t;else ask()}
  if(k===last||stage.getBoundingClientRect().bottom<=0)return;last=k;
  const z=1+k*.1,n=k*(N-1);
  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
@@ -217,7 +218,7 @@ function draw(){
  it.innerHTML=`<div><b class="s">SGD</b> θ ← θ − η g</div><div><b>Adam</b> θ ← θ − η m̂ / (√v̂ + ε)</div><small>${document.documentElement.lang=='en'?(i?'iteration '+i:'scroll to optimise ↓')+' · loss':(i?'iteración '+i:'baja para optimizar ↓')+' · pérdida'} ${(f(...sgd[i])-LO).toFixed(2)} / ${(f(...adam[i])-LO).toFixed(2)}</small>`;
 }
 if(still)document.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.pause();v.controls=true});
-addEventListener('resize',size);addEventListener('scroll',ask,{passive:true});size();
+c.addEventListener('click',()=>{if(mob()){t0=performance.now();last=-1;ask()}});addEventListener('resize',size);addEventListener('scroll',ask,{passive:true});size();
 </script>
 <div class="fs"><button data-l="es">ES</button><button data-l="en">EN</button></div>
 <script>
@@ -386,5 +387,14 @@ if(l!=='es'&&l!=='en')l=(navigator.language||'es').toLowerCase().startsWith('en'
 set(l);
 })();
 </script>
-</body>
+<style>@media(max-width:760px){
+#stage{height:auto}.stick{position:relative;height:100svh;min-height:640px}
+.stick nav>div{display:none}
+.stick .hero{bottom:24px}
+.stick .hero h1{font-size:2.9rem}
+.stick .hero p{font-size:.95rem;line-height:1.55;margin-top:14px;padding-top:12px}
+#it{top:58px;right:14px;background:none;padding:0}#it>div{display:none}#it small{font-size:.72rem}
+.fs{top:5px;bottom:auto;left:auto;right:10px;z-index:301}
+#bar{padding-right:112px!important}
+}</style></body>
 </html>
